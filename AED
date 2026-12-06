@@ -1,0 +1,142 @@
+#include <stdio.h>
+#define LINHAS 6        //número de linhas (ex: 6 ou 7)
+#define COLUNAS 7       //número de colunas (ex: 7, 8, 9 ou 10)
+#define VAZIO ' '       //Caractere que representa uma posição vazia no tabuleiro
+void clearScreen() {
+    printf("\e[1J\e[H"); //Posiciona o cursor no topo e limpa as linhas anteriores
+}
+//Imprime a matriz do tabuleiro com bordas e a numeração das colunas (1 até COLUNAS)
+void mostrar_tabuleiro(char tab[LINHAS][COLUNAS]) {
+    printf("\n  ");
+    // Topo do tabuleiro
+    printf("┌");
+    for (int j = 0; j < COLUNAS; j++) {
+        printf("───%s", (j < COLUNAS - 1) ? "┬" : "┐\n");
+    }
+    // Linhas com fichas e divisórias internas
+    for (int i = 0; i < LINHAS; i++) {
+        printf("  │");
+        for (int j = 0; j < COLUNAS; j++) {
+            // Usa o caractere da matriz (espaço quando VAZIO) para manter o visual limpo
+            char simbolo = (tab[i][j] == VAZIO) ? ' ' : tab[i][j];
+            printf(" %c │", simbolo);
+        }
+        printf("\n");
+        if (i < LINHAS - 1) {
+            printf("  ├");
+            for (int j = 0; j < COLUNAS; j++) {
+                printf("───%s", (j < COLUNAS - 1) ? "┼" : "┤\n");
+            }
+        }
+    }
+    // Base do tabuleiro
+    printf("  └");
+    for (int j = 0; j < COLUNAS; j++) {
+        printf("───%s", (j < COLUNAS - 1) ? "┴" : "┘\n");
+    }
+    // Numeração centralizada abaixo de cada coluna
+    printf("  ");
+    for (int j = 1; j <= COLUNAS; j++) {
+        printf(" %2d ", j);
+    }
+    printf("\n\n");
+}
+//percorre a coluna de baixo (LINHAS-1) para cima (0) e coloca a ficha na primeira casa vazia encontrada
+int soltar_ficha(char tab[LINHAS][COLUNAS], int col, char ficha) {
+    if (col < 0 || col >= COLUNAS) return -1; //Coluna fora dos limites do tabuleiro
+    for (int i = LINHAS - 1; i >= 0; i--) {
+        if (tab[i][col] == VAZIO) {
+            tab[i][col] = ficha;
+            return i; //Devolve a linha onde a ficha parou para checar vitória a partir dela
+        }
+    }
+    return -1; //A coluna já está cheia até o topo
+}
+/*Conta fichas seguidas a partir da peça jogada (linha, col) em dois sentidos opostos: 
+dir = +1 avança na direção (deslocamento_de_linha, deslocamento_de_coluna) e dir = -1 recua no 
+sentido oposto (-deslocamento_de_linha, -deslocamento_de_coluna)*/
+int contar_linha(char tab[LINHAS][COLUNAS], int linha, int col, int deslocamento_de_linha, int deslocamento_de_coluna, char ficha) {
+    int total = 1; //Começa em 1 contando a própria ficha recém-colocada
+    for (int dir = -1; dir <= 1; dir += 2) { //Testa -1 (lado oposto) e +1 (lado direto)
+        int r = linha + deslocamento_de_linha * dir, c = col + deslocamento_de_coluna * dir;
+        //Continua contando enquanto estiver dentro da matriz e tiver a mesma ficha
+        while (r >= 0 && r < LINHAS && c >= 0 && c < COLUNAS && tab[r][c] == ficha) {
+            total++;
+            r += deslocamento_de_linha * dir;
+            c += deslocamento_de_coluna * dir;
+        }
+    }
+    return total;
+}
+int verificar_vitoria(char tab[LINHAS][COLUNAS], int linha, int col, char ficha) {
+    //Vetores de deslocamento (linha, coluna) para as 4 direções de alinhamento:
+    //índice 0: (0,  1) -> horizontal (mesma linha, muda coluna)
+    //índice 1: (1,  0) -> vertical (muda linha, mesma coluna)
+    //índice 2: (1,  1) -> diagonal principal '\' (linha e coluna sobem/descem juntas)
+    //índice 3: (1, -1) -> diagonal secundária '/' (linha desce enquanto coluna recua)
+    int deslocamento_de_linha[4] = {0, 1, 1,  1};
+    int deslocamento_de_coluna[4] = {1, 0, 1, -1};
+    for (int d = 0; d < 4; d++) {
+        //contar_linha já soma os dois sentidos opostos da direção d
+        if (contar_linha(tab, linha, col, deslocamento_de_linha[d], deslocamento_de_coluna[d], ficha) >= 4) return 1;
+    }
+    return 0; //Nenhuma direção atingiu 4 fichas em sequência
+}
+//Se não houver nenhuma casa vazia na linha do topo (linha 0), todas as colunas estão cheias
+int tabuleiro_cheio(char tab[LINHAS][COLUNAS]) {
+    for (int j = 0; j < COLUNAS; j++) {
+        if (tab[0][j] == VAZIO) return 0; //Ainda há espaço para jogar
+    }
+    return 1; //Tabuleiro cheio sem vencedor -> empate
+}
+
+int main() {
+
+    char tab[LINHAS][COLUNAS], jogador = 'V'; //'V' começa jogando contra 'A'
+    //Preenche todo o tabuleiro com ' ' antes do início da partida
+    for (int i = 0; i < LINHAS; i++) {
+        for (int j = 0; j < COLUNAS; j++) tab[i][j] = VAZIO;
+    }
+    clearScreen();
+    mostrar_tabuleiro(tab);
+    int acabou = 0; //Flag de controle do laço principal da partida
+    while (!acabou) {
+        int col, lin;
+        
+        
+        printf("Jogador %c, coluna (1-%d): ", jogador, COLUNAS);
+        //Garante que a entrada seja numérica; se não for, limpa o buffer do teclado
+        if (scanf("%d", &col) != 1) {
+            while (getchar() != '\n');
+            clearScreen();
+            mostrar_tabuleiro(tab);
+            printf("Digite um numero valido!\n");
+            continue;
+        }
+        //Converte de 1..COLUNAS (visual) para 0..COLUNAS-1 (índice da matriz)
+        lin = soltar_ficha(tab, col - 1, jogador);
+        if (lin == -1) {
+            clearScreen();
+            mostrar_tabuleiro(tab);
+            printf("Coluna invalida ou cheia!\n");
+            continue; //Mantém a vez do mesmo jogador
+        }
+        clearScreen();
+        mostrar_tabuleiro(tab);
+        //Verifica vitória na jogada atual; se não venceu, testa empate; senão troca o turno
+        if (verificar_vitoria(tab, lin, col - 1, jogador)) {
+            clearScreen();
+            mostrar_tabuleiro(tab);
+            printf("Jogador %c venceu!\n", jogador);
+            acabou = 1;
+        } else if (tabuleiro_cheio(tab)) {
+            clearScreen();
+            mostrar_tabuleiro(tab);
+            printf("Empate!\n");
+            acabou = 1;
+        } else {
+            jogador = (jogador == 'V') ? 'A' : 'V'; //Alterna entre 'V' e 'A'
+        }
+    }
+    return 0;
+}
