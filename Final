@@ -332,6 +332,7 @@ void imprimir_folha_ordenada_salario(const Funcionario funcs[], int qtd) {
 
 //Exibe as opções principais do sistema no console
 void exibir_menu() {
+    clearScreen();
     printf("\n=== SECAO DE PESSOAL - FOLHA DE PAGAMENTO ===\n");
     printf("1. Adicionar funcionario(s)\n");
     printf("2. Imprimir folha de pagamento\n");
@@ -352,10 +353,18 @@ int main() {
     carregar_arquivo(funcionarios, &qtd_funcionarios); //Passa o endereço de qtd_funcionarios por ponteiro
     printf("Sistema iniciado. Registros carregados de '%s': %d\n", ARQUIVO_FUNC, qtd_funcionarios);
     int opcao; //Armazena a opção escolhida no menu principal
+    printf("\n=== SECAO DE PESSOAL - FOLHA DE PAGAMENTO ===\n");
+    printf("1. Adicionar funcionario(s)\n");
+    printf("2. Imprimir folha de pagamento\n");
+    printf("3. Mostrar valor total da folha de pagamento\n");
+    printf("4. Mostrar funcionario com maior salario\n");
+    printf("5. Pesquisar funcionarios (departamento / funcao)\n");
+    printf("6. Imprimir folha em ordem crescente de salario\n");
+    printf("0. Sair\n");
+    linhaDivisoria();
+    opcao = ler_inteiro_positivo("Escolha uma opcao: ", 0);
     do {
-        exibir_menu();
-        //Valida a escolha do menu principal para aceitar apenas inteiros >= 0
-        opcao = ler_inteiro_positivo("Escolha uma opcao: ", 0);
+        
 
         if (opcao == 1) {
             clearScreen();
@@ -400,6 +409,9 @@ int main() {
             printf("\nOpcao invalida! Tente novamente.\n");
             getch(); //Pausa para exibir a mensagem antes de redesenhar o menu
         }
+        exibir_menu();
+        //Valida a escolha do menu principal para aceitar apenas inteiros >= 0
+        opcao = ler_inteiro_positivo("Escolha uma opcao: ", 0);
     } while (opcao != 0); //Encerra o programa apenas quando a opção escolhida for 0
     return 0;
 }
