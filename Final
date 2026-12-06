@@ -369,13 +369,31 @@ int main() {
         if (opcao == 1) {
             clearScreen();
             char continuar;
-            do {
+            int entrada_valida;
+            int cadastrar_mais = 1; //Flag de controle para repetir o cadastro apenas se for 's'/'S'
+            while (cadastrar_mais && qtd_funcionarios < MAX_FUNCIONARIOS) {
                 adicionar_funcionario(funcionarios, &qtd_funcionarios);
-                if (qtd_funcionarios >= MAX_FUNCIONARIOS) break;
-                printf("Deseja cadastrar outro funcionario? (s/n): ");
-                scanf(" %c", &continuar);
-                while (getchar() != '\n'); //Limpa o '\n' antes da próxima leitura com fgets
-            } while (continuar == 's' || continuar == 'S');
+                if (qtd_funcionarios >= MAX_FUNCIONARIOS) {
+                    printf("Limite maximo de funcionarios (%d) atingido!\n", MAX_FUNCIONARIOS);
+                    getch();
+                    cadastrar_mais = 0;
+                } else {
+                    do {//Repete apenas a pergunta até receber 's', 'S', 'n' ou 'N'
+                        printf("Deseja cadastrar outro funcionario? (s/n): ");
+                        scanf(" %c", &continuar);
+                        while (getchar() != '\n'); //Limpa o '\n' (e sobras) antes da próxima leitura com fgets
+                        entrada_valida = (continuar == 's' || continuar == 'S' ||
+                                          continuar == 'n' || continuar == 'N');
+                        if (!entrada_valida) {
+                            printf("Opcao invalida! Digite apenas 's' ou 'n'.\n");
+                        }
+                    } while (!entrada_valida);
+                    if (continuar == 'n' || continuar == 'N') {
+                        cadastrar_mais = 0;
+                    }
+                }
+            clearScreen();
+            }
             clearScreen();
         } else if (opcao == 2) {
             clearScreen();
@@ -384,12 +402,14 @@ int main() {
         } else if (opcao == 3) {
             clearScreen();
             float total = calcular_total_folha(funcionarios, qtd_funcionarios);
-            printf("\nValor total da folha de pagamento: R$ %.2f\n", total);
+            linhaDivisoria();
+            printf("Valor total da folha de pagamento: R$ %.2f\n", total);
             linhaDivisoria();
             getch();
         } else if (opcao == 4) {
             clearScreen();
-            printf("\nFuncionario com maior salario: %s\n",
+            linhaDivisoria();
+            printf("Funcionario com maior salario: %s\n",
             maior_salario_nome(funcionarios, qtd_funcionarios));
             linhaDivisoria();
             getch();
